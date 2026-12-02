@@ -716,36 +716,7 @@
         /* ============================================
            RESPONSIVE
            ============================================ */
-        @media (max-width: 768px) {
-            .sidebar {
-                width: calc(100% - 40px);
-                max-height: 50vh;
-                top: auto;
-                bottom: 20px;
-            }
-            
-            .info-panel {
-                width: calc(100% - 40px);
-                right: 20px;
-                left: 20px;
-                top: 80px;
-                max-height: 60vh;
-            }
-
-            /* On small screens the prompt would cover the map; show only on selection */
-            .info-panel.is-empty {
-                display: none;
-            }
-
-            .header-stats {
-                display: none;
-            }
-            
-            .legend {
-                bottom: auto;
-                top: 80px;
-            }
-        }
+        /* Phone layout lives in MOBILE LAYOUT at the end of this stylesheet */
         
         /* ============================================
            SIDEBAR COLLAPSE
@@ -885,12 +856,194 @@
         .leaflet-interactive:hover {
             filter: drop-shadow(0 0 6px rgba(230, 126, 34, 0.6));
         }
+
+        /* ============================================
+           LAYERS BUTTON + DRAWER (hidden on desktop)
+           ============================================ */
+        .layers-btn,
+        .drawer-backdrop {
+            display: none;
+        }
+
+        /* ============================================
+           MOBILE LAYOUT
+           Map is the main view; layers open in a drawer,
+           legend collapses to a toggle, stats dock as 2x2.
+           ============================================ */
+        @media (max-width: 768px) {
+            body {
+                overflow-x: hidden;
+            }
+
+            .map-header {
+                padding: 0 12px;
+                gap: 10px;
+            }
+
+            .map-header h1 {
+                font-size: 0.9rem;
+                min-width: 0;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .header-stats {
+                display: none;
+            }
+
+            .layers-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                flex-shrink: 0;
+                padding: 8px 12px;
+                font: inherit;
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: var(--color-text);
+                background: rgba(230, 126, 34, 0.18);
+                border: 1px solid rgba(230, 126, 34, 0.5);
+                border-radius: 8px;
+                cursor: pointer;
+            }
+
+            /* Sidebar becomes an off-canvas drawer (JS clears the desktop
+               is-collapsed state at this width) */
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: min(320px, 86vw);
+                max-height: none;
+                border-radius: 0 12px 12px 0;
+                z-index: 1200;
+                display: flex;
+                flex-direction: column;
+                transform: translateX(-105%);
+                transition: transform 0.25s ease;
+                visibility: hidden;
+            }
+
+            .sidebar.is-open {
+                transform: none;
+                visibility: visible;
+            }
+
+            .sidebar-collapse-btn {
+                font-size: 1.3rem;
+                padding: 4px 10px;
+            }
+
+            .sidebar-content {
+                flex: 1;
+                max-height: none;
+                min-height: 0;
+            }
+
+            .drawer-backdrop.is-open {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1150;
+            }
+
+            /* Legend collapses to a small toggle under the header */
+            .legend {
+                top: 72px;
+                right: 12px;
+                bottom: auto;
+                max-width: calc(100vw - 24px);
+                max-height: calc(100vh - 72px - var(--stats-h, 100px) - 24px);
+                padding: 10px 12px;
+            }
+
+            .legend__title {
+                cursor: pointer;
+                margin-bottom: 0;
+            }
+
+            .legend:not(.is-collapsed) .legend__title {
+                margin-bottom: 8px;
+            }
+
+            .legend-collapse-btn {
+                font-size: 0.9rem;
+                padding: 4px 6px;
+            }
+
+            /* Feature details only appear on selection, over the legend */
+            .info-panel {
+                width: auto;
+                left: 12px;
+                right: 12px;
+                top: 72px;
+                max-height: calc(100vh - 72px - var(--stats-h, 100px) - 24px);
+                z-index: 1050;
+                overflow-y: auto;
+            }
+
+            .info-panel__content {
+                max-height: none;
+            }
+
+            .info-panel.is-empty {
+                display: none;
+            }
+
+            /* Stats bar docks full width at the bottom as a 2x2 grid */
+            .stats-bar {
+                left: 0;
+                right: 0;
+                bottom: 0;
+                transform: none;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                border-radius: 12px 12px 0 0;
+                white-space: normal;
+            }
+
+            .stats-bar__item {
+                padding: 7px 8px;
+                border-right: none;
+            }
+
+            .stats-bar__value {
+                font-size: 0.95rem;
+            }
+
+            .stats-bar__label {
+                font-size: 0.58rem;
+            }
+
+            /* Lift Leaflet's zoom, scale and attribution above the stats bar */
+            .leaflet-bottom {
+                bottom: var(--stats-h, 100px);
+            }
+
+            .leaflet-control-attribution {
+                max-width: 100vw;
+                font-size: 9px;
+            }
+
+            /* The attribution wraps across the full width here and would
+               overlap the scale bar */
+            .leaflet-control-scale {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
     <!-- Header -->
     <header class="map-header">
         <h1>California <span>Oil Infrastructure</span> Map</h1>
+        <button class="layers-btn" id="layers-btn" aria-controls="sidebar" aria-expanded="false">
+            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.5 15 5 8 8.5 1 5Z M1 8l7 3.5L15 8 M1 11l7 3.5 7-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            Layers
+        </button>
         <div class="header-stats">
             <div class="header-stat">
                 <div class="header-stat__number">27</div>
@@ -910,7 +1063,10 @@
     <!-- Map Container -->
     <div id="map"></div>
     
-    <!-- Sidebar / Layer Controls -->
+    <!-- Tapping outside the mobile layers drawer closes it -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+    <!-- Sidebar / Layer Controls (a drawer on phones) -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-header__top">
@@ -1235,13 +1391,58 @@
     
     <!-- UI Enhancements -->
     <script>
-        // Sidebar collapse
+        // Phones get a drawer instead of a floating sidebar (matches the CSS breakpoint)
+        const phoneQuery = window.matchMedia('(max-width: 768px)');
+
+        // Sidebar collapse (desktop) / drawer (phones)
         const sidebar = document.getElementById('sidebar');
         const collapseBtn = document.getElementById('sidebar-collapse-btn');
+        const layersBtn = document.getElementById('layers-btn');
+        const drawerBackdrop = document.getElementById('drawer-backdrop');
+
+        function setDrawerOpen(open) {
+            sidebar.classList.toggle('is-open', open);
+            drawerBackdrop.classList.toggle('is-open', open);
+            layersBtn.setAttribute('aria-expanded', String(open));
+            if (open) collapseBtn.focus();
+        }
+
+        function syncLayoutMode() {
+            setDrawerOpen(false);
+            if (phoneQuery.matches) sidebar.classList.remove('is-collapsed');
+            collapseBtn.title = phoneQuery.matches ? 'Close layers' : 'Collapse panel';
+            collapseBtn.setAttribute('aria-label', collapseBtn.title);
+        }
+
         collapseBtn.addEventListener('click', () => {
+            if (phoneQuery.matches) {
+                setDrawerOpen(false);
+                layersBtn.focus();
+                return;
+            }
             sidebar.classList.toggle('is-collapsed');
             collapseBtn.title = sidebar.classList.contains('is-collapsed') ? 'Expand panel' : 'Collapse panel';
         });
+        layersBtn.addEventListener('click', () => setDrawerOpen(!sidebar.classList.contains('is-open')));
+        drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebar.classList.contains('is-open')) setDrawerOpen(false);
+        });
+        // Submitting a search on a phone closes the drawer to reveal the results
+        document.getElementById('search-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && phoneQuery.matches) {
+                e.target.blur();
+                setDrawerOpen(false);
+            }
+        });
+        phoneQuery.addEventListener('change', syncLayoutMode);
+        syncLayoutMode();
+
+        // Keep Leaflet's bottom controls above the docked stats bar on phones
+        const statsBar = document.getElementById('stats-bar');
+        new ResizeObserver(() => {
+            document.documentElement.style.setProperty('--stats-h', statsBar.offsetHeight + 'px');
+        }).observe(statsBar);
         
         // Show All / Hide All layer checkboxes
         const layerCheckboxIds = [
@@ -1268,10 +1469,17 @@
         // Legend collapse
         const legendEl = document.getElementById('legend');
         const legendCollapseBtn = document.getElementById('legend-collapse-btn');
-        legendCollapseBtn.addEventListener('click', () => {
-            legendEl.classList.toggle('is-collapsed');
-            legendCollapseBtn.title = legendEl.classList.contains('is-collapsed') ? 'Expand legend' : 'Collapse legend';
+        function setLegendCollapsed(collapsed) {
+            legendEl.classList.toggle('is-collapsed', collapsed);
+            legendCollapseBtn.title = collapsed ? 'Expand legend' : 'Collapse legend';
+            legendCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
+        }
+        // The whole title row toggles, so the target is big enough to tap
+        legendEl.querySelector('.legend__title').addEventListener('click', () => {
+            setLegendCollapsed(!legendEl.classList.contains('is-collapsed'));
         });
+        // On phones the legend starts as a small toggle so the map stays visible
+        setLegendCollapsed(phoneQuery.matches);
 
         // Status filter buttons — delegate to california-map.js filterPlatformsByStatus
         document.querySelectorAll('.status-filter').forEach(btn => {

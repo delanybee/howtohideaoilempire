@@ -900,7 +900,7 @@
 
     const isNarrow = window.matchMedia('(max-width: 768px)').matches;
     map.fitBounds(californiaBounds, isNarrow
-        ? { paddingTopLeft: [10, 70], paddingBottomRight: [10, 20] }
+        ? { paddingTopLeft: [12, 70], paddingBottomRight: [12, 130] }  // header; docked stats bar
         : { paddingTopLeft: [310, 70], paddingBottomRight: [340, 100] });
     
     // ================================================================
