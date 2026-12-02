@@ -18,6 +18,7 @@
         zoom: 6,
         minZoom: 5,
         maxZoom: 18,
+        zoomSnap: 0.25,   // lets the initial fit frame the whole state tightly
         zoomControl: true
     });
     
@@ -34,21 +35,38 @@
     // BASE LAYERS
     // ================================================================
     
+    // All basemaps are keyless. Esri tiles are free for public, non-commercial
+    // use with "Powered by Esri" attribution; maxNativeZoom upscales past the
+    // deepest available tile level instead of showing blank tiles.
+    const ESRI_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+    const POWERED_BY_ESRI = 'Powered by <a href="https://www.esri.com">Esri</a>';
+
     const baseLayers = {
-        topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-            attribution: 'Map data: &copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a>',
-            maxZoom: 17
+        topo: L.tileLayer(ESRI_TILES + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: POWERED_BY_ESRI + ' | Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), &copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors, and the GIS User Community',
+            maxNativeZoom: 18,
+            maxZoom: 18
         }),
-        satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DigitalGlobe, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, and the GIS User Community'
+        satellite: L.tileLayer(ESRI_TILES + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: POWERED_BY_ESRI + ' | Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+            maxNativeZoom: 18,
+            maxZoom: 18
         }),
-        dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            maxZoom: 19
-        })
+        // Esri World Dark Gray Canvas: base plus a separate labels layer on top
+        dark: L.layerGroup([
+            L.tileLayer(ESRI_TILES + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+                attribution: POWERED_BY_ESRI + ' | Sources: Esri, HERE, Garmin, FAO, NOAA, USGS, &copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors, and the GIS User Community',
+                maxNativeZoom: 16,
+                maxZoom: 18
+            }),
+            L.tileLayer(ESRI_TILES + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+                maxNativeZoom: 16,
+                maxZoom: 18
+            })
+        ])
     };
-    
-    // Set default base layer — dark background lets infrastructure pop
+
+    // Set default base layer: dark background lets infrastructure pop
     baseLayers.dark.addTo(map);
     let currentBaseLayer = baseLayers.dark;
     
@@ -198,7 +216,7 @@
         if (hasIncident) {
             const pulse = L.divIcon({
                 className: '',
-                html: `<div class="incident-pulse" title="${platform.name} — incident site"></div>`,
+                html: `<div class="incident-pulse" title="${platform.name}: incident site"></div>`,
                 iconSize: [44, 44],
                 iconAnchor: [22, 22]
             });
@@ -464,7 +482,46 @@
     const infoSource = document.getElementById('info-source');
     const infoClose = document.getElementById('info-close');
     
+    // Agency and dataset pages for the names used in each feature's `source`.
+    // Names without an entry (companies, news reports) are shown as plain text.
+    const SOURCE_LINKS = {
+        'BSEE': 'https://www.bsee.gov/stats-facts/ocs-regions/pacific/pacific-ocs-platforms',
+        'CalGEM': 'https://maps.conservation.ca.gov/oilgas/',
+        'DOGGR': 'https://maps.conservation.ca.gov/oilgas/',
+        'PHMSA': 'https://www.phmsa.dot.gov/data-and-statistics/pipeline/source-data',
+        'EIA': 'https://atlas.eia.gov/maps/eia::crude-oil-pipelines/explore'
+    };
+
+    const PROMPT_TEXT = infoDescription.textContent;
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+    }
+
+    function renderSources(source) {
+        return source.split(',').map(s => s.trim()).filter(Boolean).map(name => {
+            const url = SOURCE_LINKS[name];
+            return url
+                ? `<a href="${url}" target="_blank" rel="noopener">${escapeHtml(name)}</a>`
+                : escapeHtml(name);
+        }).join(', ');
+    }
+
+    // Return the panel to its "click a feature" prompt
+    function resetInfoPanel() {
+        infoTitle.textContent = 'Feature Details';
+        infoType.textContent = '';
+        infoDescription.textContent = PROMPT_TEXT;
+        infoData.innerHTML = '';
+        infoSource.innerHTML = '';
+        infoSource.style.display = '';
+        infoPanel.classList.add('is-empty');
+    }
+
     function showInfoPanel(feature, type) {
+        infoPanel.classList.remove('is-empty');
         infoTitle.textContent = feature.name;
         infoType.textContent = type;
         infoDescription.textContent = feature.description || 'No description available.';
@@ -619,25 +676,26 @@
         
         // Source link
         if (feature.source) {
-            infoSource.innerHTML = `Source: ${feature.source}`;
+            infoSource.innerHTML = `Source: ${renderSources(feature.source)}`;
             infoSource.style.display = 'block';
         } else {
             infoSource.style.display = 'none';
         }
-        
+
         infoPanel.classList.add('active');
     }
-    
+
     infoClose.addEventListener('click', () => {
         infoPanel.classList.remove('active');
+        resetInfoPanel();
     });
-    
-    // Close panel when clicking on map
+
+    // Clicking empty map deselects and returns the panel to its prompt
     map.on('click', (e) => {
-        // Only close if not clicking on a feature
-        if (!e.originalEvent.target.closest('.custom-marker') && 
+        // Only reset if not clicking on a feature
+        if (!e.originalEvent.target.closest('.custom-marker') &&
             !e.originalEvent.target.closest('.leaflet-interactive')) {
-            infoPanel.classList.remove('active');
+            resetInfoPanel();
         }
     });
     
@@ -819,6 +877,7 @@
         // Close info panel on Escape
         if (e.key === 'Escape' && infoPanel.classList.contains('active')) {
             infoPanel.classList.remove('active');
+            resetInfoPanel();
         }
         
         // Focus search on Ctrl+F or /
@@ -832,13 +891,17 @@
     // FIT MAP TO CALIFORNIA
     // ================================================================
     
-    // Fit to California bounds on load
+    // Fit to California bounds on load, keeping the state clear of the
+    // header, sidebar, info panel and stats bar that sit over the map
     const californiaBounds = L.latLngBounds(
         [32.5, -124.5],  // Southwest corner
         [42.0, -114.0]   // Northeast corner
     );
-    
-    map.fitBounds(californiaBounds, { padding: [20, 20] });
+
+    const isNarrow = window.matchMedia('(max-width: 768px)').matches;
+    map.fitBounds(californiaBounds, isNarrow
+        ? { paddingTopLeft: [10, 70], paddingBottomRight: [10, 20] }
+        : { paddingTopLeft: [310, 70], paddingBottomRight: [340, 100] });
     
     // ================================================================
     // STATS BAR

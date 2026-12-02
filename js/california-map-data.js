@@ -1151,7 +1151,7 @@ const CALIFORNIA_DATA = {
             capacity: 50000,
             length: 123,
             diameter: "24 inch",
-            description: "The Plains All American pipeline that ruptured on May 19, 2015, spilling 140,000 gallons of crude oil onto Refugio State Beach — one of California's worst coastal spills. The line was shut down after the incident. Route follows the Santa Barbara coast and Cuyama Valley.",
+            description: "The Plains All American pipeline that ruptured on May 19, 2015, spilling 140,000 gallons of crude oil onto Refugio State Beach, one of California's worst coastal spills. The line was shut down after the incident. Route follows the Santa Barbara coast and Cuyama Valley.",
             source: "PHMSA, NTSB Accident Report"
         },
         {
@@ -1188,7 +1188,7 @@ const CALIFORNIA_DATA = {
             capacity: 200000,
             length: 18,
             diameter: "Various",
-            description: "Short-haul refinery interconnect pipelines linking the cluster of major refineries in Carson, Torrance, Wilmington, and El Segundo — together one of the largest refinery complexes on the US West Coast.",
+            description: "Short-haul refinery interconnect pipelines linking the cluster of major refineries in Carson, Torrance, Wilmington, and El Segundo, together one of the largest refinery complexes on the US West Coast.",
             source: "PHMSA"
         }
     ],
@@ -1426,7 +1426,7 @@ const CALIFORNIA_DATA = {
             operator: "Sentinel Peak Resources",
             status: "Active",
             proximity: "Baldwin Hills, Ladera Heights, View Park (majority-Black communities)",
-            description: "The largest urban oil field in the United States. Over 1,400 wells operate on 1,000 acres surrounded by the predominantly Black communities of Baldwin Hills, Ladera Heights, and View Park. Residents report hydrogen sulfide odors, increased asthma rates, and anxiety. In 2022, Sentinel Peak Resources proposed a 34-year expansion — a fight that ended with LA County banning new oil wells near homes.",
+            description: "The largest urban oil field in the United States. Over 1,400 wells operate on 1,000 acres surrounded by the predominantly Black communities of Baldwin Hills, Ladera Heights, and View Park. Residents report hydrogen sulfide odors, increased asthma rates, and anxiety. In 2022, Sentinel Peak Resources proposed a 34-year expansion, a fight that ended with LA County banning new oil wells near homes.",
             source: "CalGEM, FracTracker, LA County Planning Commission 2022"
         },
         {
@@ -1439,12 +1439,12 @@ const CALIFORNIA_DATA = {
             operator: "California Resources Corporation",
             status: "Active",
             proximity: "Residential Wilmington, Port of Long Beach, schools",
-            description: "Thousands of active wells beneath Wilmington — one of LA's most industrialized and polluted communities. The field's extraction caused the ground to sink up to 29 feet, damaging buildings, flooding streets, and cracking harbor infrastructure. The subsidence required massive water injection wells to stabilize the land. Residents in the surrounding environmental justice community continue to bear disproportionate health burdens.",
+            description: "Thousands of active wells beneath Wilmington, one of LA's most industrialized and polluted communities. The field's extraction caused the ground to sink up to 29 feet, damaging buildings, flooding streets, and cracking harbor infrastructure. The subsidence required massive water injection wells to stabilize the land. Residents in the surrounding environmental justice community continue to bear disproportionate health burdens.",
             source: "CalGEM, USGS, USC Environmental Health"
         },
         {
             id: "urban-signal-hill",
-            name: "Signal Hill — The Porcupine City",
+            name: "Signal Hill: The Porcupine City",
             type: "urban-well",
             lat: 33.8008,
             lng: -118.1769,
@@ -1452,7 +1452,7 @@ const CALIFORNIA_DATA = {
             operator: "Signal Hill Petroleum (multiple operators)",
             status: "Active",
             proximity: "Entire city of Signal Hill, residential neighborhoods",
-            description: "The city of Signal Hill (population ~12,000) was incorporated in 1924 specifically to prevent Long Beach from taxing its oil revenues. Depression-era photographs show the entire hilltop bristling with derricks — earning it the nickname 'Porcupine Hill.' Today hundreds of active wells remain woven through residential streets. The city still derives significant revenue from oil production.",
+            description: "The city of Signal Hill (population ~12,000) was incorporated in 1924 specifically to prevent Long Beach from taxing its oil revenues. Depression-era photographs show the entire hilltop bristling with derricks, earning it the nickname 'Porcupine Hill.' Today hundreds of active wells remain woven through residential streets. The city still derives significant revenue from oil production.",
             source: "CalGEM, Signal Hill City Records, DOGGR"
         },
         {
@@ -1491,7 +1491,7 @@ const CALIFORNIA_DATA = {
             operator: "PBF Energy, multiple",
             status: "Active",
             proximity: "Torrance refinery, suburban South Bay, schools",
-            description: "Urban wells adjacent to the Torrance refinery operate in a suburban landscape surrounded by homes, schools, and the sprawling South Bay commercial district. In February 2015, an explosion at the Torrance refinery — narrowly avoided igniting a catalytic cracking unit — released a toxic dust cloud over nearby neighborhoods. Investigators found the refinery had been operating with corroded equipment for years.",
+            description: "Urban wells adjacent to the Torrance refinery operate in a suburban landscape surrounded by homes, schools, and the sprawling South Bay commercial district. In February 2015, an explosion at the Torrance refinery released a toxic dust cloud over nearby neighborhoods and narrowly avoided igniting a catalytic cracking unit. Investigators found the refinery had been operating with corroded equipment for years.",
             source: "CalGEM, CAER, US Chemical Safety Board 2017"
         },
         {
@@ -1504,7 +1504,7 @@ const CALIFORNIA_DATA = {
             operator: "California Resources Corporation, Freehold CA",
             status: "Active",
             proximity: "West Hollywood, Pico-Robertson, Culver City residential",
-            description: "Dozens of active well sites operate beneath densely populated West Los Angeles, many disguised as commercial buildings or hidden behind sound-absorbing walls and fake storefronts. California has no minimum setback distance from homes for oil wells — some operate within feet of residences. The 'stealth drilling' practice has drawn significant media attention but remains legal statewide.",
+            description: "Dozens of active well sites operate beneath densely populated West Los Angeles, many disguised as commercial buildings or hidden behind sound-absorbing walls and fake storefronts. California has no minimum setback distance from homes for oil wells; some operate within feet of residences. The 'stealth drilling' practice has drawn significant media attention but remains legal statewide.",
             source: "CalGEM, Consumer Watchdog, LA Times 2018"
         }
     ]

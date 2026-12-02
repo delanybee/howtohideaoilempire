@@ -183,7 +183,8 @@
             background: rgba(255,255,255,0.08);
         }
         
-        .layer-toggle input[type="checkbox"] {
+        .layer-toggle input[type="checkbox"],
+        .layer-toggle input[type="radio"] {
             display: none;
         }
         
@@ -256,6 +257,20 @@
         
         .info-panel.active {
             display: block;
+        }
+
+        /* Empty state: prompt only, no data sections */
+        .info-panel.is-empty .info-panel__detail-only,
+        .info-panel.is-empty .info-panel__type {
+            display: none;
+        }
+
+        .info-panel.is-empty .info-panel__section {
+            margin-bottom: 0;
+        }
+
+        .info-panel.is-empty #info-description {
+            color: var(--color-text-muted);
         }
         
         .info-panel__header {
@@ -716,7 +731,12 @@
                 top: 80px;
                 max-height: 60vh;
             }
-            
+
+            /* On small screens the prompt would cover the map; show only on selection */
+            .info-panel.is-empty {
+                display: none;
+            }
+
             .header-stats {
                 display: none;
             }
@@ -1086,48 +1106,46 @@
         </div>
     </aside>
     
-    <!-- Info Panel (hidden by default) -->
-    <aside class="info-panel" id="info-panel">
+    <!-- Info Panel (shows a prompt until a feature is clicked) -->
+    <aside class="info-panel active is-empty" id="info-panel" aria-live="polite">
         <div class="info-panel__header">
             <div>
-                <h3 class="info-panel__title" id="info-title">Feature Name</h3>
-                <div class="info-panel__type" id="info-type">Type</div>
+                <h3 class="info-panel__title" id="info-title">Feature Details</h3>
+                <div class="info-panel__type" id="info-type"></div>
             </div>
-            <button class="info-panel__close" id="info-close">&times;</button>
+            <button class="info-panel__close" id="info-close" title="Close panel" aria-label="Close panel">&times;</button>
         </div>
         <div class="info-panel__content">
             <div class="info-panel__section">
-                <h4>Overview</h4>
-                <p id="info-description">Description text goes here.</p>
+                <h4 class="info-panel__detail-only">Overview</h4>
+                <p id="info-description">Click a platform, field, refinery, terminal, pipeline, or basin on the map to see details here.</p>
             </div>
-            <div class="info-panel__section">
+            <div class="info-panel__section info-panel__detail-only">
                 <h4>Key Data</h4>
                 <div class="info-panel__data" id="info-data">
                     <!-- Data items inserted here -->
                 </div>
             </div>
-            <div class="info-panel__source" id="info-source">
-                Source: <a href="#" target="_blank">Data source</a>
-            </div>
+            <div class="info-panel__source info-panel__detail-only" id="info-source"></div>
         </div>
     </aside>
     
     <!-- Stats Bar -->
     <div class="stats-bar" id="stats-bar">
         <div class="stats-bar__item">
-            <span class="stats-bar__value" id="stats-active">—</span>
+            <span class="stats-bar__value" id="stats-active">&hellip;</span>
             <span class="stats-bar__label">Active Platforms</span>
         </div>
         <div class="stats-bar__item stats-bar__item--orange">
-            <span class="stats-bar__value" id="stats-production">—</span>
+            <span class="stats-bar__value" id="stats-production">&hellip;</span>
             <span class="stats-bar__label">Mapped Offshore Production</span>
         </div>
         <div class="stats-bar__item stats-bar__item--red">
-            <span class="stats-bar__value" id="stats-incidents">—</span>
+            <span class="stats-bar__value" id="stats-incidents">&hellip;</span>
             <span class="stats-bar__label">Incident / Shut-in Sites</span>
         </div>
         <div class="stats-bar__item stats-bar__item--gray">
-            <span class="stats-bar__value" id="stats-decommissioned">—</span>
+            <span class="stats-bar__value" id="stats-decommissioned">&hellip;</span>
             <span class="stats-bar__label">Decommissioned</span>
         </div>
     </div>
@@ -1141,56 +1159,56 @@
         <div class="legend__body" id="legend-body">
             <div class="legend__section-label">Platform Status</div>
             <div class="legend__item">
-                <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#3498db" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#3498db" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
                 <span>Producing</span>
             </div>
             <div class="legend__item">
-                <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#f39c12" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#f39c12" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
                 <span>Shut-in</span>
             </div>
             <div class="legend__item">
-                <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#e74c3c" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#e74c3c" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
                 <span style="color:#e74c3c">Damaged / Spill Site</span>
             </div>
             <div class="legend__item">
-                <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#5d6d7e" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#5d6d7e" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
                 <span>Decommissioned</span>
             </div>
             <div class="legend__section-label" style="margin-top:8px;">Infrastructure</div>
             <div class="legend__item">
-                <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1 13,13 1,13" fill="#27ae60" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1 13,13 1,13" fill="#27ae60" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
                 <span>Oil Field</span>
             </div>
             <div class="legend__item">
-                <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1 13,7 7,13 1,7" fill="#9b59b6" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1 13,7 7,13 1,7" fill="#9b59b6" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
                 <span>Refinery</span>
             </div>
             <div class="legend__item">
-                <svg width="14" height="14" viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#fdcb6e" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#fdcb6e" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/></svg>
                 <span>Marine Terminal</span>
             </div>
             <div class="legend__item">
-                <svg width="20" height="6" viewBox="0 0 20 6"><line x1="0" y1="3" x2="20" y2="3" stroke="#e67e22" stroke-width="2.5" stroke-dasharray="6,3"/></svg>
+                <svg aria-hidden="true" focusable="false" width="20" height="6" viewBox="0 0 20 6"><line x1="0" y1="3" x2="20" y2="3" stroke="#e67e22" stroke-width="2.5" stroke-dasharray="6,3"/></svg>
                 <span>Pipeline</span>
             </div>
             <div class="legend__item">
-                <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="rgba(243,156,18,0.15)" stroke="#f39c12" stroke-width="1.5" stroke-dasharray="4,3"/></svg>
+                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="rgba(243,156,18,0.15)" stroke="#f39c12" stroke-width="1.5" stroke-dasharray="4,3"/></svg>
                 <span>Geological Basin</span>
             </div>
             <div class="legend__item">
-                <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="rgba(192,135,79,0.2)" stroke="#c0874f" stroke-width="1.5" stroke-dasharray="5,4"/></svg>
+                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="rgba(192,135,79,0.2)" stroke="#c0874f" stroke-width="1.5" stroke-dasharray="5,4"/></svg>
                 <span>Field Footprint</span>
             </div>
             <div class="legend__item">
-                <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="rgba(230,126,34,0.6)" stroke-width="1.5" stroke-dasharray="4,6"/><circle cx="8" cy="8" r="3.5" fill="#e67e22" opacity="0.9"/></svg>
+                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="rgba(230,126,34,0.6)" stroke-width="1.5" stroke-dasharray="4,6"/><circle cx="8" cy="8" r="3.5" fill="#e67e22" opacity="0.9"/></svg>
                 <span style="color:rgba(230,126,34,0.9)">Urban Drilling</span>
             </div>
             <div class="legend__item legend__item--separator">
-                <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="#e74c3c" stroke-width="1.5" opacity="0.7"/><circle cx="8" cy="8" r="3.5" fill="#e74c3c" opacity="0.6"/></svg>
+                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="#e74c3c" stroke-width="1.5" opacity="0.7"/><circle cx="8" cy="8" r="3.5" fill="#e74c3c" opacity="0.6"/></svg>
                 <span style="color:rgba(231,76,60,0.9)">Active Incident</span>
             </div>
             <div class="legend__item legend__item--separator">
-                <svg width="20" height="10" viewBox="0 0 20 10">
+                <svg aria-hidden="true" focusable="false" width="20" height="10" viewBox="0 0 20 10">
                     <defs><linearGradient id="heat-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#4a1042"/><stop offset="50%" stop-color="#e74c3c"/><stop offset="100%" stop-color="#ff4444"/></linearGradient></defs>
                     <rect width="20" height="10" rx="2" fill="url(#heat-grad)"/>
                 </svg>
